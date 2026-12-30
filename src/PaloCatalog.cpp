@@ -1,5 +1,6 @@
 #include "flamenco/PaloCatalog.hpp"
 
+#include <initializer_list>
 #include <utility>
 
 namespace flamenco {
@@ -33,33 +34,44 @@ std::vector<CompasPosition> twelveBeatPositions(
     std::initializer_list<int> accents,
     std::initializer_list<int> secondary) {
     std::vector<CompasPosition> positions;
-    positions.reserve(12);
-    for (int beat = 0; beat < 12; ++beat) {
-        float strength = 0.12F;
-        for (const int accent : accents) {
-            if (beat == accent) strength = 1.0F;
+    positions.reserve(24);
+    for (int subdivision = 0; subdivision < 24; ++subdivision) {
+        const double beat = static_cast<double>(subdivision) * 0.5;
+        float strength = 0.24F;
+        if ((subdivision % 2) == 0) {
+            strength = 0.12F;
+            const int wholeBeat = subdivision / 2;
+            for (const int accent : accents) {
+                if (wholeBeat == accent) strength = 1.0F;
+            }
+            for (const int accent : secondary) {
+                if (wholeBeat == accent) strength = 0.58F;
+            }
         }
-        for (const int accent : secondary) {
-            if (beat == accent) strength = 0.58F;
-        }
-        positions.push_back({static_cast<double>(beat), strength, EventRole::Unknown});
+        positions.push_back({beat, strength, EventRole::Unknown});
     }
     return positions;
 }
 
 std::vector<CompasPosition> fourBeatPositions() {
     return {{0.0, 1.0F, EventRole::Unknown},
+            {0.5, 0.32F, EventRole::Unknown},
             {1.0, 0.25F, EventRole::Unknown},
+            {1.5, 0.32F, EventRole::Unknown},
             {2.0, 0.72F, EventRole::Unknown},
-            {3.0, 0.25F, EventRole::Unknown}};
+            {2.5, 0.32F, EventRole::Unknown},
+            {3.0, 0.25F, EventRole::Unknown},
+            {3.5, 0.32F, EventRole::Unknown}};
 }
 
 std::vector<CompasPosition> threeBeatPositions() {
     return {{0.0, 1.0F, EventRole::Unknown},
+            {0.5, 0.32F, EventRole::Unknown},
             {1.0, 0.30F, EventRole::Unknown},
-            {2.0, 0.30F, EventRole::Unknown}};
+            {1.5, 0.32F, EventRole::Unknown},
+            {2.0, 0.30F, EventRole::Unknown},
+            {2.5, 0.32F, EventRole::Unknown}};
 }
-
 } // namespace
 
 PaloCatalog::PaloCatalog() {
