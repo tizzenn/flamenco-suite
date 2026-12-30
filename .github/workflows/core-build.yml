@@ -1,0 +1,24 @@
+name: Flamenco core build
+
+on:
+  push:
+    branches: [main, "ci/**"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    name: CMake · C++20 portable core
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Configure portable core
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DFLAMENCO_BUILD_TESTS=OFF
+
+      - name: Build portable core
+        run: cmake --build build --parallel 2
